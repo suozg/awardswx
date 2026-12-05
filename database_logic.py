@@ -208,6 +208,21 @@ def get_award_and_presentation_info(person_ids, cursor):
         person_output = ""
         awards = awards_by_person.get(pid, [])
         presentations = pres_by_person.get(pid, [])
+        # Статуси для коротких позначок біля ПІБ у результатах пошуку.
+        has_unissued_stock_award = any(
+            (row[7] or row[4]) and not row[6]
+            for row in awards
+        )
+        has_pending_presentation = any(
+            row[7] is None
+            for row in presentations
+        )
+        name_markers = []
+        if has_unissued_stock_award:
+            name_markers.append("🎖️")
+        if has_pending_presentation:
+            name_markers.append("⧖")
+        name_marker_text = " " + " ".join(name_markers) if name_markers else ""
 
         processed_awards_data = []
 
@@ -219,7 +234,8 @@ def get_award_and_presentation_info(person_ids, cursor):
 
             deadTxt = " (посмертно)" if str(row[14]) == "1" else "" # m.dead перемістився з row[16] на row[14]
             if person_output == "": 
-                person_output += f'\n* {row[8]} {row[9]} ({display_inn}, {row[11]}) * \n\n нагороди ({len(awards)})'
+                person_output += f'\n* {row[8]} {row[9]} ({display_inn}, {row[11]}) *{name_marker_text}\n\n нагороди ({len(awards)})'
+
             person_output += f'\n {row[12]}\n - указ/наказ : №{row[3]} від {row[2]} {deadTxt};\n' # a.denotation перемістився з row[14] на row[12]
 
             imgList.append(row[1])
@@ -268,7 +284,7 @@ def get_award_and_presentation_info(person_ids, cursor):
             t_report = "" if row[9] == "посмертно" else row[9]
 
             if person_output == "":
-                person_output += f'\n* {row[3]} {row[2]} ({display_inn}, {row[5]}) *\n\n подання ({len(presentations)})\n'
+                person_output += f'\n* {row[3]} {row[2]} ({display_inn}, {row[5]}) *{name_marker_text}\n\n подання ({len(presentations)})\n'
             person_output += f' №{row[0]} від {row[1]} {deadTxtP} вик.{worker} {t_report} {Vidmova}\n'
 
         if person_output.strip():
