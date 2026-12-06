@@ -223,6 +223,9 @@ def get_award_and_presentation_info(person_ids, cursor):
         if has_pending_presentation:
             name_markers.append("⧖")
         name_marker_text = " " + " ".join(name_markers) if name_markers else ""
+        # Сохраняем значки отдельно, чтобы их можно было использовать
+        # в комбосписке вкладки «Картка».
+        source_data_award_and_presentation[pid]['name_markers'] = name_markers
 
         processed_awards_data = []
 

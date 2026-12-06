@@ -643,18 +643,22 @@ class KartkaPanel(scrolled.ScrolledPanel):
             # 1. Підготовка даних для ComboBox з безпечною обробкою відсутнього ІПН
             person_names = []
             for item in self.latest_search_person_ids_list:
-                # Перевірка, щоб уникнути IndexError, якщо структура не відповідає очікуванням
                 if len(item) > 5:
+                    person_id = item[0]
                     full_name = item[3]
-                    inn = item[5] # Може бути None
+                    inn = item[5]
+
+                    related_data = self.source_data_award_and_presentation.get(person_id, {})
+                    markers = related_data.get('name_markers', [])
+                    marker_suffix = f" {' '.join(markers)}" if markers else ""
+
                     inn_part = ""
-                    # Перевіряємо, чи ІПН не None і не порожній рядок після видалення пробілів
                     if inn is not None and str(inn).strip() != "":
-                        inn_part = f" ({int(inn)})" # Просто додаємо як рядок                    
-                    person_names.append(f"{full_name}{inn_part}")
+                        inn_part = f" ({int(inn)})"
+
+                    person_names.append(f"{full_name}{marker_suffix}{inn_part}")
                 else:
-                    # Обробка випадку, коли елемент списку має неочікувану структуру
-                    person_names.append("Невідомо що") # Додаємо хоч щось
+                    person_names.append("Невідомо що")
 
             # 2. Наповнюємо ComboBox
             self.person_search_results_ctrl.AppendItems(person_names)
